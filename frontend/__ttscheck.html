@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NEXXA TTS check</title>
+<body style="font:13px/1.6 ui-monospace,monospace;background:#070b10;color:#bfe3ff;padding:24px">
+<h1 style="font-size:18px">NEXXA TTS check</h1>
+<button id="go" style="font:600 16px/1 system-ui;padding:14px 26px;cursor:pointer">RUN TEST</button>
+<pre id="out" style="white-space:pre-wrap"></pre>
+<script type="module">
+import { tts as NEW } from './js/tts.js';
+import { tts as OLD } from './js/__tts_old.js';
+
+const out = document.getElementById('out');
+let t0 = 0;
+const log = (s) => {
+  const line = `${String(Math.round(performance.now() - t0)).padStart(6)}ms ${s}`;
+  out.textContent += line + '\n';
+  fetch('/__ttscheck/' + encodeURIComponent(line.trim()), { cache: 'no-store' }).catch(() => {});
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Speak one utterance directly and report exactly what the engine did. */
+function raw(text, tag) {
+  return new Promise((done) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.volume = 1; u.pitch = 1; u.rate = 1;
+    const v = speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang));
+    if (v) { u.voice = v; u.lang = v.lang; }
+    log(`${tag} voice=${v ? v.name : '(default)'} vol=${u.volume} rate=${u.rate} pitch=${u.pitch}`);
+    const at = performance.now();
+    let words = 0;
+    u.onstart = () => log(`${tag} ONSTART`);
+    u.onboundary = () => { words++; };
+    u.onend = () => { log(`${tag} ONEND after ${Math.round(performance.now() - at)}ms boundaries=${words}`); done(); };
+    u.onerror = (e) => { log(`${tag} ONERROR ${e.error}`); done(); };
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    log(`${tag} speak() called; speaking=${speechSynthesis.speaking} pending=${speechSynthesis.pending} paused=${speechSynthesis.paused}`);
+    setTimeout(() => { log(`${tag} TIMEOUT speaking=${speechSynthesis.speaking} paused=${speechSynthesis.paused}`); done(); }, 15000);
+  });
+}
+
+/** Drive a module the way app.js does, and wait for its speaking flag to drop. */
+function viaModule(mod, tag, text) {
+  return new Promise((done) => {
+    const at = performance.now();
+    let sawStart = false;
+    const off = mod.onChange((on) => {
+      log(`${tag} speaking=${on}`);
+      if (on) sawStart = true;
+      if (!on && sawStart) { off(); log(`${tag} SETTLED after ${Math.round(performance.now() - at)}ms`); done(); }
+    });
+    // app.js cancels on 'transcript' and on 'reply_start' before the reply lands.
+    mod.cancel();
+    mod.cancel();
+    mod.speak(text, { rate: 55 });
+    log(`${tag} voice=${mod.voiceName} speaking=${mod.speaking}`);
+    setTimeout(() => { off(); log(`${tag} TIMEOUT speaking=${mod.speaking}`); done(); }, 20000);
+  });
+}
+
+/** Real backend: typed turn -> Gemini reply -> the real tts module. */
+function endToEnd() {
+  return new Promise((done) => {
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    let spoke = false;
+    ws.onopen = () => { log('E2E ws open -> sending typed turn'); ws.send(JSON.stringify({ type: 'text', text: 'Say one short sentence about the sea.' })); };
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === 'reply_start') { log('E2E reply_start (app.js cancels here)'); NEW.cancel(); }
+      if (m.type === 'state') log(`E2E state=${m.state}`);
+      if (m.type === 'error') { log(`E2E error ${m.message}`); ws.close(); done(); }
+      if (m.type === 'reply') {
+        log(`E2E reply "${m.text.slice(0, 60)}"`);
+        spoke = true;
+        const at = performance.now();
+        let started = false;
+        const off = NEW.onChange((on) => {
+          log(`E2E speaking=${on}`);
+          if (on) started = true;
+          if (!on && started) { off(); log(`E2E SETTLED after ${Math.round(performance.now() - at)}ms`); ws.close(); done(); }
+        });
+        NEW.speak(m.text, { rate: 55 });
+        log(`E2E tts.speak() called voice=${NEW.voiceName}`);
+      }
+    };
+    ws.onerror = () => { log('E2E ws error'); done(); };
+    setTimeout(() => { if (!spoke) { log('E2E TIMEOUT no reply'); done(); } }, 30000);
+  });
+}
+
+document.getElementById('go').onclick = async (ev) => {
+  ev.target.disabled = true;
+  t0 = performance.now();
+  log('=== RUN START ===');
+
+  const vs = speechSynthesis.getVoices();
+  log(`voices=${vs.length} paused=${speechSynthesis.paused} speaking=${speechSynthesis.speaking}`);
+  for (const v of vs.filter((v) => /^en/i.test(v.lang)).slice(0, 12)) log(`  voice ${v.name} | ${v.lang} | local=${v.localService} default=${v.default}`);
+
+  log('--- P1 raw utterance ---');
+  await raw('NEXXA voice test', 'P1');
+  await wait(1500);
+
+  log('--- P2 OLD module ---');
+  await viaModule(OLD, 'P2old', 'This is the old speaker path, one two three four.');
+  await wait(1500);
+
+  log('--- P3 NEW module ---');
+  await viaModule(NEW, 'P3new', 'This is the new speaker path, one two three four.');
+  await wait(1500);
+
+  log('--- P4 end to end ---');
+  await endToEnd();
+
+  log('=== RUN DONE ===');
+};
+</script>

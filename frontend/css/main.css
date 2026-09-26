@@ -1,0 +1,515 @@
+/* NEXXA — global styles.
+ * Translated from the NEXXA Claude Design (NEXXA.dc.html + NexxaOrb.dc.html).
+ * Values are the design's; only the structure moved from inline styles to
+ * classes. Do not restyle here — change the design and re-translate. */
+
+:root {
+  --font: Outfit, 'Helvetica Neue', sans-serif;
+  /* Orb look, set by js/reactor/reactor.js from state + mic level.
+   * Defaults are the design's idle values. */
+  --orb-slow: 58s;
+  --orb-mid: 44s;
+  --orb-fast: 38s;
+  --orb-bloom: 0.7;
+  --orb-glow: 0.55;
+  --orb-midop: 0.72;
+  --orb-rim: 0.92;
+  --orb-scale: 1;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #030306;
+  color: #eef1f9;
+  font-family: var(--font);
+  overflow: hidden;
+}
+a { color: #a9c4ff; text-decoration: none; }
+a:hover { color: #dbe6ff; }
+input, button, select, textarea { font-family: var(--font); }
+::placeholder { color: #5e6683; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.07); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes nexxaFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes nexxaDot { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-3px); } }
+@keyframes nexxaAtmos { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+
+/* ---- shell ----------------------------------------------------------- */
+
+.app {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #030306;
+  color: #eef1f9;
+}
+
+.atmos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 50% 30%, rgba(52,34,92,.42), transparent 62%),
+    radial-gradient(70% 50% at 8% 4%, rgba(38,30,86,.34), transparent 64%),
+    radial-gradient(80% 60% at 96% 90%, rgba(20,40,104,.30), transparent 66%),
+    #030306;
+  animation: nexxaAtmos 16s ease-in-out infinite;
+}
+html[data-theme="Pure black"] .atmos { background: #000; animation: none; }
+html[data-theme="Pure black"] body, html[data-theme="Pure black"] .app { background: #000; }
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 34px 0;
+}
+.brand {
+  font: 400 10.5px/1 var(--font);
+  letter-spacing: .44em;
+  color: rgba(226,233,250,.34);
+}
+.nav { display: flex; gap: 26px; }
+.nav-btn {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: 400 12px/1 var(--font);
+  letter-spacing: .1em;
+  color: rgba(214,223,246,.26);
+  text-shadow: none;
+  transition: color .25s ease, text-shadow .25s ease;
+}
+.nav-btn.is-active { color: rgba(238,243,255,.72); text-shadow: 0 0 16px rgba(150,130,255,.38); }
+
+.screen { position: relative; flex: 1; min-height: 0; }
+
+/* ---- orb button (shared) --------------------------------------------- */
+
+.orb-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  line-height: 0;
+  flex: none;
+  transition: transform .35s cubic-bezier(.22,.8,.3,1);
+}
+.orb-btn:hover { transform: scale(1.02); }
+.thread .orb-btn:hover { transform: scale(1.03); }
+.orb-btn:focus-visible { outline: 1px solid rgba(190,170,255,.45); outline-offset: 10px; border-radius: 50%; }
+.orb-slot { display: block; }
+
+.hint {
+  font: 400 9.5px/1 var(--font);
+  letter-spacing: .32em;
+  white-space: nowrap;
+  color: rgba(214,222,245,.5);
+  transition: color .4s ease;
+}
+.hint.dim { font-size: 10px; letter-spacing: .3em; color: rgba(214,222,245,.34); }
+
+/* ---- chat screen ----------------------------------------------------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px clamp(64px, 13vh, 150px);
+  gap: clamp(12px, 2.6vh, 26px);
+}
+.welcome { display: contents; }
+
+.greeting {
+  margin: clamp(4px, 1.6vh, 20px) 0 0;
+  text-align: center;
+  font: 300 clamp(26px, calc(2.4vw + 1vh), 46px)/1.22 var(--font);
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.greeting span { display: block; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.greeting .g1 { background-image: linear-gradient(180deg, #f6f9ff, #c3d3ff); }
+.greeting .g2 { background-image: linear-gradient(98deg, #d9e6ff, #9ab7ff 50%, #c9a9ff); }
+.greeting .g1 span { display: inline; background: none; color: inherit; -webkit-text-fill-color: inherit; }
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(16px, 3.4vw, 48px);
+  margin-top: clamp(6px, 1.8vh, 22px);
+}
+.sugg {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: 300 clamp(14px, 1.6vh, 16px)/1.4 var(--font);
+  letter-spacing: .005em;
+  color: rgba(220,228,248,.66);
+  white-space: nowrap;
+  transition: color .3s ease, text-shadow .3s ease, transform .3s ease;
+}
+.sugg:hover { color: #fff; text-shadow: 0 0 22px rgba(170,145,255,.85); transform: translateY(-1px); }
+
+.thread {
+  /* The design's 820px column with 10px 2px padding. The scroll box is
+   * grown by 70px on every side (negative margin + padding) so its clip
+   * edge doesn't cut the orb's bloom; content position is unchanged. */
+  --bleed: 70px;
+  width: calc(100% + 2 * var(--bleed));
+  max-width: calc(820px + 2 * var(--bleed));
+  max-height: calc(100% + 2 * var(--bleed));
+  margin: calc(-1 * var(--bleed));
+  padding: calc(10px + var(--bleed)) calc(2px + var(--bleed));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(18px, 3vh, 30px);
+}
+.msg { white-space: pre-wrap; }
+.msg.ai {
+  max-width: 760px;
+  font: 300 clamp(17px, calc(.9vw + .7vh), 21px)/1.66 var(--font);
+  letter-spacing: -.005em;
+  color: #e9edf8;
+  animation: nexxaFadeUp .45s ease both;
+}
+.msg.user {
+  align-self: flex-end;
+  max-width: 620px;
+  text-align: right;
+  font: 300 15.5px/1.55 var(--font);
+  color: rgba(206,215,238,.55);
+  animation: nexxaFadeUp .35s ease both;
+}
+.msg.error {
+  max-width: 620px;
+  font: 300 15.5px/1.55 var(--font);
+  color: rgba(255,140,180,.7);
+  animation: nexxaFadeUp .35s ease both;
+}
+.dots { display: flex; align-items: center; gap: 6px; }
+.dots span { width: 5px; height: 5px; border-radius: 50%; animation: nexxaDot 1.1s ease-in-out infinite; }
+.dots span:nth-child(1) { background: #b39cff; }
+.dots span:nth-child(2) { background: #94a7ff; animation-delay: .18s; }
+.dots span:nth-child(3) { background: #7fb0ff; animation-delay: .36s; }
+
+.draft {
+  width: min(460px, 78vw);
+  margin-top: clamp(6px, 1.6vh, 18px);
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #eef1f9;
+  font: 200 clamp(17px, 2vh, 20px)/1.5 var(--font);
+  padding: 6px 0;
+  caret-color: #b79cff;
+}
+.type-link {
+  margin-top: clamp(8px, 2vh, 22px);
+  padding: 0 0 3px;
+  border: none;
+  border-bottom: 1px solid rgba(200,212,245,.16);
+  background: transparent;
+  cursor: pointer;
+  font: 300 13.5px/1 var(--font);
+  letter-spacing: .11em;
+  white-space: nowrap;
+  color: rgba(222,230,250,.52);
+  transition: color .3s ease, text-shadow .3s ease, border-color .3s ease;
+}
+.type-link:hover { color: #fff; text-shadow: 0 0 20px rgba(168,142,255,.8); border-color: rgba(190,170,255,.55); }
+
+/* ---- voice screen ---------------------------------------------------- */
+
+.voice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 40px);
+  padding: 0 30px clamp(60px, 10vh, 110px);
+}
+.voice-line {
+  margin: 0;
+  max-width: 720px;
+  text-align: center;
+  font: 200 clamp(19px, calc(1.4vw + .9vh), 30px)/1.5 var(--font);
+  letter-spacing: -.01em;
+  color: rgba(232,238,252,.9);
+  text-wrap: pretty;
+}
+
+/* ---- settings screen ------------------------------------------------- */
+
+.settings {
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  padding: clamp(26px, 6vh, 62px) 30px 70px;
+}
+.settings-col {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(30px, 5vh, 52px);
+}
+.settings-title {
+  margin: 0;
+  font: 200 clamp(28px, 3vw, 40px)/1.15 var(--font);
+  letter-spacing: -.02em;
+  background: linear-gradient(180deg, #f6f9ff, #c1d1ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.group { display: flex; flex-direction: column; gap: 4px; }
+.group-label {
+  font: 400 9.5px/1 var(--font);
+  letter-spacing: .32em;
+  color: rgba(214,222,245,.3);
+  padding-bottom: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,.055);
+}
+.lab { font: 300 15px/1.35 var(--font); color: rgba(232,238,252,.82); }
+.sel {
+  min-width: 180px;
+  max-width: 320px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,.045);
+  color: rgba(232,238,252,.9);
+  font: 300 14px/1 var(--font);
+  outline: none;
+  cursor: pointer;
+  text-align: right;
+}
+.sel option { background: #0b0c14; }
+.sel:disabled { opacity: .5; cursor: default; }
+.rng { width: 180px; accent-color: #9b7dff; background: transparent; }
+.kbd { font: 300 14px/1 var(--font); letter-spacing: .06em; color: rgba(222,229,246,.55); }
+
+.segs { display: flex; gap: 20px; }
+.seg {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: 400 13.5px/1 var(--font);
+  color: rgba(216,224,246,.32);
+  text-shadow: none;
+  transition: color .2s ease, text-shadow .2s ease;
+}
+.seg.is-active { color: #eef2ff; text-shadow: 0 0 16px rgba(150,130,255,.55); }
+
+.sw {
+  width: 42px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  position: relative;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: rgba(255,255,255,.08);
+  box-shadow: none;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+.sw[aria-checked="true"] { background: linear-gradient(120deg, #7c4dff, #c04ae0); box-shadow: 0 0 18px rgba(124,77,255,.3); }
+.kn {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  transition: transform .25s cubic-bezier(.3,.8,.3,1);
+  transform: translateX(0);
+}
+.sw[aria-checked="true"] .kn { transform: translateX(18px); }
+
+/* ---- the orb (NexxaOrb.dc.html) -------------------------------------- */
+
+@keyframes nexxaSpin { to { transform: rotate(360deg); } }
+@keyframes nexxaSpinRev { to { transform: rotate(-360deg); } }
+@keyframes nexxaMorphA { 0%,100% { border-radius: 62% 38% 45% 55%/53% 44% 56% 47%; } 33% { border-radius: 42% 58% 63% 37%/40% 61% 39% 60%; } 66% { border-radius: 55% 45% 38% 62%/62% 38% 60% 40%; } }
+@keyframes nexxaMorphB { 0%,100% { border-radius: 46% 54% 60% 40%/41% 59% 41% 59%; } 50% { border-radius: 61% 39% 40% 60%/62% 38% 62% 38%; } }
+@keyframes nexxaMorphC { 0%,100% { border-radius: 52% 48% 44% 56%/56% 51% 49% 44%; } 50% { border-radius: 44% 56% 54% 46%/46% 44% 56% 54%; } }
+@keyframes nexxaMorphD { 0%,100% { border-radius: 66% 34% 42% 58%/54% 40% 60% 46%; } 25% { border-radius: 40% 60% 66% 34%/38% 64% 36% 62%; } 50% { border-radius: 58% 42% 36% 64%/64% 36% 64% 36%; } 75% { border-radius: 36% 64% 58% 42%/44% 56% 44% 56%; } }
+@keyframes nexxaBlobA { 0%,100% { transform: translate3d(-6%,-4%,0) scale(1); } 50% { transform: translate3d(5%,6%,0) scale(1.12); } }
+@keyframes nexxaBlobB { 0%,100% { transform: translate3d(6%,5%,0) scale(1.08); } 50% { transform: translate3d(-5%,-6%,0) scale(.94); } }
+@keyframes nexxaShimmer { 0%,100% { opacity: .32; } 50% { opacity: .7; } }
+@keyframes nexxaFlowA { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.045); } 100% { transform: rotate(360deg) scale(1); } }
+@keyframes nexxaFlowB { 0% { transform: rotate(0deg) scale(1.03); } 50% { transform: rotate(-180deg) scale(.985); } 100% { transform: rotate(-360deg) scale(1.03); } }
+@keyframes nexxaWobble { 0%,100% { transform: rotate(-1.4deg) scale(1); } 50% { transform: rotate(1.4deg) scale(1.012); } }
+@keyframes nexxaBloom { 0%,100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.08); opacity: .95; } }
+@keyframes nexxaHaloOut { 0% { transform: scale(.95); opacity: .45; } 100% { transform: scale(1.38); opacity: 0; } }
+@keyframes nexxaOrbFloat { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-12px,0); } }
+
+.orb {
+  position: relative;
+  width: var(--orb-size, 340px);
+  aspect-ratio: 1 / 1;
+  flex: none;
+  animation: nexxaOrbFloat 13s ease-in-out infinite;
+}
+.orb > *, .orb-core > * { position: absolute; }
+.orb-wobble { inset: 0; animation: nexxaWobble 23s ease-in-out infinite; }
+.orb-core {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--orb-scale));
+  transition: transform .55s cubic-bezier(.22,.8,.3,1);
+}
+.orb-bloom-far {
+  inset: -58%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(122,86,214,.13), rgba(60,80,190,.07) 46%, transparent 72%);
+  filter: blur(42px);
+  opacity: var(--orb-bloom);
+  animation: nexxaBloom 17s ease-in-out infinite;
+  transition: opacity .5s ease;
+}
+.orb-bloom-near {
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, transparent 34%, rgba(158,96,255,.30) 52%, rgba(86,120,255,.17) 63%, rgba(255,110,180,.07) 72%, transparent 84%);
+  filter: blur(18px);
+  opacity: var(--orb-bloom);
+  animation: nexxaBloom 9s ease-in-out infinite;
+  transition: opacity .5s ease;
+}
+.orb-glow {
+  inset: -7%;
+  background: conic-gradient(from 210deg, #ff9ec4, #ff4fa3 12%, #d94ae0 24%, #a855f7 38%, #6d5cf6 52%, #3b82f6 66%, #7a3bf0 82%, #e15cd2 92%, #ff9ec4);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 58%, #000 76%);
+  mask-image: radial-gradient(closest-side, transparent 58%, #000 76%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: blur(26px);
+  opacity: var(--orb-glow);
+  transition: opacity .5s ease;
+  animation: nexxaMorphD 26s ease-in-out infinite, nexxaFlowA var(--orb-slow) linear infinite;
+}
+.orb-mid {
+  inset: 0;
+  background: conic-gradient(from 210deg, #ffb2cf, #ff5cae 12%, #df58e6 24%, #ae63fb 38%, #7768ff 52%, #4a90ff 66%, #8a4bf5 82%, #e96cd8 92%, #ffb2cf);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 63%, #000 79%);
+  mask-image: radial-gradient(closest-side, transparent 63%, #000 79%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: blur(9px);
+  opacity: var(--orb-midop);
+  transition: opacity .5s ease;
+  animation: nexxaMorphD 21s ease-in-out infinite, nexxaFlowB var(--orb-mid) linear infinite;
+}
+.orb-rim {
+  inset: 4%;
+  background: conic-gradient(from 205deg, #ffd0dd, #ff77b8 12%, #ea6ef0 25%, #b97dff 38%, #8b86ff 52%, #69a4ff 66%, #9a63ff 82%, #f283e0 92%, #ffd0dd);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 70%, #000 79%, #000 95%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 70%, #000 79%, #000 95%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: blur(1.8px);
+  opacity: var(--orb-rim);
+  transition: opacity .4s ease;
+  animation: nexxaMorphB 18s ease-in-out infinite, nexxaFlowA var(--orb-fast) linear infinite;
+}
+.orb-blob-a {
+  inset: 10%;
+  background: radial-gradient(circle at 34% 30%, rgba(226,108,216,.28), transparent 64%);
+  filter: blur(24px);
+  mix-blend-mode: screen;
+  animation: nexxaBlobA 17s ease-in-out infinite;
+}
+.orb-blob-b {
+  inset: 12%;
+  background: radial-gradient(circle at 70% 72%, rgba(74,144,255,.26), transparent 64%);
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  animation: nexxaBlobB 21s ease-in-out infinite;
+}
+.orb-dark {
+  inset: 23%;
+  background: radial-gradient(circle at 50% 48%, rgba(7,5,16,.9), rgba(6,5,14,.6) 62%, transparent 86%);
+  filter: blur(13px);
+  animation: nexxaMorphC 19s ease-in-out infinite;
+}
+.orb-shimmer {
+  inset: 2%;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 68%, #000 80%, transparent 98%);
+  mask-image: radial-gradient(closest-side, transparent 68%, #000 80%, transparent 98%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: blur(3px);
+  animation: nexxaShimmer 11s ease-in-out infinite;
+}
+.orb-shimmer-spin {
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 40deg, rgba(255,255,255,0) 0deg, rgba(255,226,245,.38) 40deg, rgba(255,255,255,0) 110deg, rgba(255,255,255,0) 250deg, rgba(206,222,255,.30) 300deg, rgba(255,255,255,0) 350deg);
+  animation: nexxaSpinRev 34s linear infinite;
+}
+
+/* listening only */
+.orb-halo { inset: 0; display: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+html[data-orb-state="listening"] .orb-halo { display: block; }
+.orb-halo-1 {
+  background: linear-gradient(135deg, #ff5ea8, #a855f7 48%, #3b82f6);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 72%, #000 80%, transparent 98%);
+  mask-image: radial-gradient(closest-side, transparent 72%, #000 80%, transparent 98%);
+  filter: blur(6px);
+  animation: nexxaMorphB 12s ease-in-out infinite, nexxaHaloOut 3s cubic-bezier(.2,.6,.2,1) infinite;
+}
+.orb-halo-2 {
+  background: linear-gradient(135deg, #ffa0c4, #8b86ff 52%, #69a4ff);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 74%, #000 82%, transparent 98%);
+  mask-image: radial-gradient(closest-side, transparent 74%, #000 82%, transparent 98%);
+  filter: blur(5px);
+  animation: nexxaMorphA 14s ease-in-out infinite, nexxaHaloOut 3s cubic-bezier(.2,.6,.2,1) 1.5s infinite;
+}
+
+/* thinking only */
+.orb-think {
+  inset: 1%;
+  display: none;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 62%, #000 70%, #000 92%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 62%, #000 70%, #000 92%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: blur(5px);
+  animation: nexxaMorphB 16s ease-in-out infinite;
+}
+html[data-orb-state="thinking"] .orb-think { display: block; }
+.orb-think-spin {
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 236deg, rgba(214,222,255,.5) 310deg, rgba(255,255,255,.92) 348deg, rgba(255,255,255,0) 360deg);
+  animation: nexxaSpin 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmos, .orb, .orb-wobble { animation: none; }
+}

@@ -1,0 +1,11 @@
+# NEXXA backend dependencies.
+# Kept minimal on purpose — add per phase, only when a layer needs it.
+fastapi
+uvicorn[standard]
+numpy
+faster-whisper
+anthropic
+google-genai
+python-dotenv
+# Ships the IANA tz database; Windows has none of its own (get_current_time).
+tzdata

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-orb-state="idle">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXXA</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<!-- Markup follows the NEXXA Claude Design (NEXXA.dc.html + NexxaOrb.dc.html).
+     Screens: chat (welcome → thread), voice, settings. -->
+<div class="app">
+  <div class="atmos" aria-hidden="true"></div>
+
+  <header class="top">
+    <span class="brand">NEXXA</span>
+    <nav class="nav" aria-label="Screens">
+      <button class="nav-btn is-active" data-screen="chat" type="button">Chat</button>
+      <button class="nav-btn" data-screen="voice" type="button">Voice</button>
+      <button class="nav-btn" data-screen="settings" type="button">Settings</button>
+    </nav>
+  </header>
+
+  <!-- CHAT ------------------------------------------------------------ -->
+  <main id="screen-chat" class="screen chat">
+    <section id="welcome" class="welcome">
+      <button class="orb-btn" type="button" title="Click to talk to NEXXA" style="--orb-size: clamp(150px, 30vh, 340px)">
+        <span class="orb-slot"></span>
+      </button>
+      <span class="hint" data-hint hidden></span>
+      <h1 class="greeting">
+        <span class="g1">Hey <span data-user-name>Moksh</span></span>
+        <span class="g2">How can I assist you?</span>
+      </h1>
+      <div class="suggestions">
+        <button class="sugg" type="button">Explain something to me</button>
+        <button class="sugg" type="button">Help me write something</button>
+        <button class="sugg" type="button">Tell me something interesting</button>
+      </div>
+    </section>
+
+    <section id="thread" class="thread" hidden>
+      <button class="orb-btn" type="button" title="Click to talk to NEXXA" style="--orb-size: clamp(64px, 9vh, 92px)">
+        <span class="orb-slot"></span>
+      </button>
+      <!-- messages are inserted here, before the dots -->
+      <div id="dots" class="dots" hidden><span></span><span></span><span></span></div>
+    </section>
+
+    <input id="draft" class="draft" type="text" placeholder="Type to NEXXA" autocomplete="off" aria-label="Type to NEXXA" hidden>
+    <button id="type-link" class="type-link" type="button">or type instead</button>
+  </main>
+
+  <!-- VOICE ----------------------------------------------------------- -->
+  <main id="screen-voice" class="screen voice" hidden>
+    <button class="orb-btn" type="button" title="Click to talk to NEXXA" style="--orb-size: clamp(170px, 38vh, 420px)">
+      <span class="orb-slot"></span>
+    </button>
+    <p id="voice-line" class="voice-line">Tap the microphone and talk to NEXXA.</p>
+    <span class="hint dim" data-hint>CLICK THE ORB TO SPEAK</span>
+  </main>
+
+  <!-- SETTINGS -------------------------------------------------------- -->
+  <main id="screen-settings" class="screen settings" hidden>
+    <div class="settings-col">
+      <h2 class="settings-title">Settings</h2>
+
+      <section class="group">
+        <div class="group-label">VOICE</div>
+        <div class="row"><div class="lab">Assistant voice</div>
+          <select class="sel" data-setting="voice"><option>Aria</option><option>Nova</option><option>Sol</option><option>Lyra</option></select></div>
+        <div class="row"><div class="lab">Speaking rate</div>
+          <input class="rng" type="range" min="0" max="100" data-setting="rate"></div>
+        <div class="row"><div class="lab">Spoken replies</div>
+          <button class="sw" type="button" data-setting="voiceReplies" role="switch"><span class="kn"></span></button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-label">MICROPHONE</div>
+        <div class="row"><div class="lab"><label for="mic-device">Input device</label></div>
+          <select class="sel" id="mic-device" title="Physical microphones only; loopback devices are listed but disabled">
+            <option value="">loading audio devices…</option>
+          </select></div>
+        <div class="row"><div class="lab">Input sensitivity</div>
+          <input class="rng" type="range" min="0" max="100" data-setting="sens"></div>
+        <div class="row"><div class="lab">Wake word “Hey NEXXA”</div>
+          <button class="sw" type="button" data-setting="wake" role="switch"><span class="kn"></span></button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-label">AI PREFERENCES</div>
+        <div class="row"><div class="lab">Response style</div>
+          <div class="segs" data-setting="style">
+            <button class="seg" type="button" data-value="Concise">Concise</button>
+            <button class="seg" type="button" data-value="Balanced">Balanced</button>
+            <button class="seg" type="button" data-value="Detailed">Detailed</button>
+          </div></div>
+        <div class="row"><div class="lab">Memory</div>
+          <button class="sw" type="button" data-setting="memory" role="switch"><span class="kn"></span></button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-label">APPEARANCE</div>
+        <div class="row"><div class="lab">Core intensity</div>
+          <input class="rng" type="range" min="50" max="140" data-setting="glow"></div>
+        <div class="row"><div class="lab">Ambient background</div>
+          <select class="sel" data-setting="theme"><option>Midnight</option><option>Pure black</option><option>Match system</option></select></div>
+      </section>
+
+      <section class="group">
+        <div class="group-label">GENERAL</div>
+        <div class="row"><div class="lab">Language</div>
+          <select class="sel" data-setting="lang"><option>English (US)</option><option>English (UK)</option><option>Português (BR)</option><option>Español</option></select></div>
+        <div class="row"><div class="lab">Launch at login</div>
+          <button class="sw" type="button" data-setting="launch" role="switch"><span class="kn"></span></button></div>
+        <div class="row"><div class="lab">Global shortcut</div>
+          <span class="kbd">⌥ Space</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- The orb (NexxaOrb.dc.html). Cloned into every .orb-slot; its look is
+     driven by data-orb-state and --orb-* custom properties on <html>. -->
+<template id="orb-tpl">
+  <div class="orb">
+    <div class="orb-wobble">
+      <div class="orb-core">
+        <div class="orb-bloom-far"></div>
+        <div class="orb-bloom-near"></div>
+        <div class="orb-glow"></div>
+        <div class="orb-mid"></div>
+        <div class="orb-rim"></div>
+        <div class="orb-blob-a"></div>
+        <div class="orb-blob-b"></div>
+        <div class="orb-dark"></div>
+        <div class="orb-shimmer"><div class="orb-shimmer-spin"></div></div>
+        <div class="orb-halo orb-halo-1"></div>
+        <div class="orb-halo orb-halo-2"></div>
+        <div class="orb-think"><div class="orb-think-spin"></div></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Entry point. Module loading order is managed inside app.js. -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
